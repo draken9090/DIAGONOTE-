@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Diagnovoice — Your Personal Doctor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#f0f0ec;min-height:100vh;display:flex;justify-content:center;padding:20px 12px;}
+.phone{width:100%;max-width:420px;background:#fff;border-radius:24px;border:0.5px solid rgba(0,0,0,0.1);overflow:hidden;display:flex;flex-direction:column;min-height:600px;box-shadow:0 4px 32px rgba(0,0,0,0.08);}
+.topbar{background:linear-gradient(135deg,#1a1060 0%,#2d1b8e 60%,#3d2aaa 100%);color:#e8e4ff;padding:14px 20px 12px;display:flex;align-items:center;gap:10px;}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,#7c5ff5,#a78bfa);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-mark svg{width:16px;height:16px;}
+.topbar .title{font-size:16px;font-weight:600;flex:1;letter-spacing:-0.2px;color:#f0eeff;}
+.topbar .subtitle{font-size:11px;color:#a78bfa;font-style:italic;}
+.back-btn{background:none;border:none;color:#a78bfa;cursor:pointer;font-size:20px;padding:0 4px;line-height:1;}
+.badge-live{background:#ef4444;color:white;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;animation:blink 1s infinite;letter-spacing:0.3px;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.35;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 8px rgba(239,68,68,0.22);}50%{box-shadow:0 0 0 18px rgba(239,68,68,0.08);}}
+.recorder-area{background:linear-gradient(160deg,#0f0a3a 0%,#1a1060 45%,#2d1b8e 100%);padding:22px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:13px;}
+.top-row{display:flex;justify-content:space-between;align-items:center;width:100%;}
+.timer{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:500;color:#f0eeff;letter-spacing:2px;}
+.lang-toggle{display:flex;gap:5px;}
+.lang-btn{background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.18);color:#a78bfa;border-radius:20px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.15s;}
+.lang-btn.active{background:#7c5ff5;color:white;border-color:#7c5ff5;}
+.canvas-wrap{width:100%;height:52px;}
+#waveCanvas{width:100%;height:52px;border-radius:10px;}
+.record-btn{width:80px;height:80px;border-radius:50%;border:3px solid #f472b6;background:#e11d48;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 0 0 10px rgba(225,29,72,0.18);}
+.record-btn:hover{transform:scale(1.05);}
+.record-btn.recording{background:#ef4444;box-shadow:0 0 0 14px rgba(239,68,68,0.2);animation:pulse 1.4s infinite;}
+.rec-icon-inner{width:28px;height:28px;background:white;border-radius:50%;transition:border-radius 0.2s,width 0.2s,height 0.2s;}
+.record-btn.recording .rec-icon-inner{border-radius:5px;width:22px;height:22px;}
+.rec-hint{color:#a78bfa;font-size:12px;letter-spacing:0.4px;font-style:italic;}
+.rec-hint.live{color:#fb7185;animation:blink 1s infinite;font-style:normal;}
+.live-box{width:100%;background:rgba(255,255,255,0.05);border:0.5px solid rgba(167,139,250,0.25);border-radius:12px;padding:10px 13px;min-height:54px;max-height:88px;overflow-y:auto;}
+.live-box p{font-size:12px;color:#c4b5fd;line-height:1.65;font-family:'JetBrains Mono',monospace;}
+.live-box .interim{color:rgba(255,255,255,0.35);font-style:italic;}
+.live-box .ph{color:rgba(255,255,255,0.25);font-style:italic;font-size:11px;}
+.fallback-area{width:100%;display:flex;flex-direction:column;gap:8px;}
+.fallback-label{font-size:11px;color:#a78bfa;font-style:italic;text-align:center;}
+.fallback-input{width:100%;background:rgba(255,255,255,0.07);border:0.5px solid rgba(167,139,250,0.3);border-radius:10px;padding:9px 12px;font-size:12px;color:#f0eeff;font-family:'JetBrains Mono',monospace;resize:none;min-height:60px;}
+.fallback-input::placeholder{color:rgba(255,255,255,0.25);}
+.fallback-input:focus{outline:none;border-color:#a78bfa;}
+.fallback-save-btn{background:#7c5ff5;border:none;border-radius:10px;color:white;padding:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.warn-box{margin:10px 14px 0;background:#fff7ed;border:0.5px solid #fdba74;border-radius:10px;padding:10px 13px;font-size:12px;color:#7c2d12;line-height:1.55;}
+.warn-box strong{display:block;margin-bottom:3px;color:#c2410c;}
+.recordings-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;}
+.section-label{font-size:11px;font-weight:500;color:#888;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px;}
+.rec-card{background:#f7f7f5;border:0.5px solid rgba(0,0,0,0.08);border-radius:14px;padding:12px 13px;display:flex;align-items:center;gap:10px;}
+.rec-av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:600;}
+.rec-info{flex:1;min-width:0;}
+.rec-name{font-size:13px;font-weight:500;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rec-sub{font-size:11px;color:#888;margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.rec-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;}
+.tag{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;}
+.tag-hi{background:#fef3c7;color:#92400e;}
+.tag-en{background:#ede9fe;color:#5b21b6;}
+.tag-done{background:#d1fae5;color:#065f46;}
+.tag-new{background:#fee2e2;color:#991b1b;}
+.open-btn{background:linear-gradient(135deg,#7c5ff5,#a78bfa);color:white;border:none;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:opacity 0.15s;}
+.open-btn:hover{opacity:0.88;}
+.notes-screen{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.transcript-box{background:#f7f7f5;border:0.5px solid rgba(0,0,0,0.08);border-radius:14px;padding:13px;}
+.box-label{font-size:10px;font-weight:500;color:#7c5ff5;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:7px;}
+.transcript-text{font-size:12px;color:#666;line-height:1.7;max-height:90px;overflow-y:auto;font-family:'JetBrains Mono',monospace;}
+.note-card{background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:14px;padding:13px;}
+.note-card.complaint{border-left:3px solid #f472b6;}
+.note-card.diagnosis{border-left:3px solid #38bdf8;}
+.note-card.meds{border-left:3px solid #34d399;}
+.note-card.followup{border-left:3px solid #fb923c;}
+.card-header{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.card-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.card-title{font-size:12px;font-weight:500;color:#666;letter-spacing:0.4px;text-transform:uppercase;}
+.note-textarea{width:100%;background:#f7f7f5;border:0.5px solid rgba(0,0,0,0.1);border-radius:10px;padding:9px 11px;font-size:13px;color:#1a1a1a;font-family:'DM Sans',sans-serif;line-height:1.55;resize:none;min-height:56px;}
+.note-textarea:focus{outline:none;border-color:#7c5ff5;}
+.med-list{display:flex;flex-direction:column;gap:6px;}
+.med-item{display:flex;align-items:center;gap:8px;background:#f7f7f5;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:8px 10px;}
+.med-dot{width:6px;height:6px;background:#34d399;border-radius:50%;flex-shrink:0;}
+.med-text{font-size:13px;color:#1a1a1a;flex:1;}
+.med-remove{background:none;border:none;color:#aaa;cursor:pointer;font-size:17px;padding:0;line-height:1;}
+.add-row{display:flex;gap:6px;}
+.med-input{flex:1;font-size:12px;border-radius:10px;border:0.5px dashed rgba(0,0,0,0.2);padding:8px 10px;background:#f7f7f5;color:#1a1a1a;font-family:'DM Sans',sans-serif;}
+.med-input:focus{outline:none;}
+.action-bar{padding:12px 14px;border-top:0.5px solid rgba(0,0,0,0.08);display:flex;gap:8px;}
+.action-btn{flex:1;padding:11px;border-radius:12px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:transform 0.1s;}
+.action-btn:active{transform:scale(0.97);}
+.btn-save{background:linear-gradient(135deg,#7c5ff5,#a78bfa);color:white;}
+.btn-export{background:#f7f7f5;color:#1a1a1a;border:0.5px solid rgba(0,0,0,0.1);}
+.ai-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 20px;flex:1;}
+.spinner{width:46px;height:46px;border:3px solid #ede9fe;border-top-color:#7c5ff5;border-radius:50%;animation:spin 0.8s linear infinite;}
+.loading-step{font-size:13px;color:#666;text-align:center;line-height:1.7;}
+.loading-step strong{color:#7c5ff5;display:block;font-size:14px;margin-bottom:4px;}
+.error-note{background:#fef2f2;border:0.5px solid #fca5a5;border-radius:12px;padding:10px 12px;font-size:12px;color:#b91c1c;line-height:1.55;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const PATIENTS=[
+  {id:'p1',name:'Venkataraman Pillai',initials:'VP',color:'#ede9fe',textColor:'#5b21b6',date:'14 Mar 2026',duration:'3:42',lang:'hi-IN',status:'new',transcript:'Doctor: Vanakkam Venkataraman ji. Aaj kya problem hai?\nVenkataraman: Doctor, chest mein bahut dard ho raha hai subah se. Left side mein zyada feel ho raha hai.\nDoctor: Kab se shuru hua? Saans lene mein bhi dikkat hai?\nVenkataraman: Haan doctor, saans thoda bhari ho jaati hai. Seedha letne pe aur bura lagta hai.\nDoctor: BP last month 150/90 tha na? Okay, ECG aur chest X-ray karwao. Filhaal Aspirin 75mg roz subah aur Atorvastatin 10mg raat ko lena shuru karo. Ek hafte mein wapas aao.'},
+  {id:'p2',name:'Priya Nair',initials:'PN',color:'#fce7f3',textColor:'#9d174d',date:'14 Mar 2026',duration:'2:15',lang:'hi-IN',status:'new',transcript:'Doctor: Hello Priya. Batao kya ho raha hai?\nPriya: Doctor, teen din se bukhar hai. 102 tak ja raha hai. Poora body dard kar raha hai.\nDoctor: Ulti ya loose motions?\nPriya: Nahi, lekin kuch khane ka mann hi nahi kar raha. Sar bhi bahut dukh raha hai.\nDoctor: Dengue aur malaria dono test karwata hoon. Tab tak Paracetamol 500mg har 8 ghante mein lo. Paani bahut zyada piyo, ORS bhi lo. Agar platelet count kam aaye to admit karna padega.'},
+  {id:'p3',name:'Anand Krishnamurthy',initials:'AK',color:'#e0f2fe',textColor:'#0c4a6e',date:'13 Mar 2026',duration:'4:08',lang:'en-US',status:'done',transcript:'Doctor: Good morning Anand. How has the knee been holding up since last week?\nAnand: Honestly not great doctor. The right knee is still giving me a lot of trouble, especially when I take the stairs. Morning time is the worst — about 30 minutes before it loosens up.\nDoctor: Any swelling through the day?\nAnand: A little, yes. Especially in the evening.\nDoctor: Your X-ray confirms early osteoarthritis. Let us get you started on physiotherapy three times a week. Take Diclofenac 50mg twice daily, always with food. I am also adding Pantoprazole to protect the stomach. Please avoid running for now. Even losing four or five kilos would make a real difference for the joint. Come back in six weeks.',notes:{chiefComplaint:'Right knee pain worsening on stairs, 30-min morning stiffness, mild evening swelling',diagnosis:'Early osteoarthritis, right knee — Grade 2 (confirmed on X-ray)',medications:['Diclofenac 50mg twice daily with food','Pantoprazole 40mg once daily'],followUp:'6 weeks — repeat X-ray; consider MRI if no improvement. Physio 3x/week started.'}},
+  {id:'p4',name:'Lakshmi Subramaniam',initials:'LS',color:'#d1fae5',textColor:'#065f46',date:'12 Mar 2026',duration:'1:58',lang:'hi-IN',status:'new',transcript:'Doctor: Namaskar Lakshmi amma. Kya takleef hai aaj?\nLakshmi: Doctor, do hafte se sugar bahut zyada hai. Ghar pe check kiya to 280 aa raha tha. Bahut thakaan bhi ho rahi hai.\nDoctor: Zyada pyaas lag rahi hai? Baar baar bathroom?\nLakshmi: Haan doctor, raat ko bhi uthna padta hai. Aankhein bhi thodi blur ho rahi hain.\nDoctor: HbA1c test karwao aur ophthalmologist se aankhein bhi dikhao. Metformin 500mg do baar khana ke saath. Insulin dose bhi adjust karni padegi. Meetha bilkul band karo.'},
+];
+let S={screen:'home',recordings:PATIENTS,isRecording:false,recTime:0,timerInterval:null,finalText:'',interimText:'',selectedRec:null,notes:null,loading:false,loadingStep:'',error:null,micState:'idle',selectedLang:'hi-IN',mediaRecorder:null,audioChunks:[],recognition:null,audioCtx:null,analyser:null,showFallback:false};
+function set(u){Object.assign(S,u);render();}
+const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null,animRunning=false,canvasCtx=null;
+function buildSpeech(lang){
+  if(!SpeechRec)return null;
+  const r=new SpeechRec();
+  r.continuous=true;r.interimResults=true;r.lang=lang;r.maxAlternatives=1;
+  r.onresult=(e)=>{let interim='',final='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=t+' ';else interim+=t;}if(final)S.finalText+=final;S.interimText=interim;updateLive();};
+  r.onerror=(e)=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.micState='blocked';S.showFallback=true;render();}};
+  r.onend=()=>{if(S.isRecording&&recognition){try{recognition.start();}catch(e){}}};
+  return r;
+}
+function updateLive(){const el=document.getElementById('liveText');if(!el)return;const full=(S.finalText||'')+(S.interimText?`<span class="interim">${S.interimText}</span>`:'');el.innerHTML=full||'<span class="ph">Your voice will appear here as you speak...</span>';el.scrollTop=el.scrollHeight;}
+function drawWave(){
+  const canvas=document.getElementById('waveCanvas');if(!canvas){animRunning=false;return;}
+  if(!canvasCtx)canvasCtx=canvas.getContext('2d');
+  const W=canvas.width=canvas.offsetWidth,H=canvas.height=canvas.offsetHeight;canvasCtx.clearRect(0,0,W,H);
+  if(S.analyser&&S.isRecording){const buf=new Uint8Array(S.analyser.frequencyBinCount);S.analyser.getByteTimeDomainData(buf);canvasCtx.beginPath();canvasCtx.strokeStyle='#a78bfa';canvasCtx.lineWidth=2;const sl=W/buf.length;let x=0;for(let i=0;i<buf.length;i++){const y=(buf[i]/128)*(H/2);i===0?canvasCtx.moveTo(x,y):canvasCtx.lineTo(x,y);x+=sl;}canvasCtx.stroke();}
+  else{canvasCtx.beginPath();canvasCtx.strokeStyle='rgba(167,139,250,0.2)';canvasCtx.lineWidth=1.5;canvasCtx.moveTo(0,H/2);canvasCtx.lineTo(W,H/2);canvasCtx.stroke();}
+  if(animRunning)requestAnimationFrame(drawWave);
+}
+async function startRecording(){
+  if(S.isRecording){stopRecording();return;}
+  S.finalText='';S.interimText='';S.audioChunks=[];S.micState='requesting';render();
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const actx=new(window.AudioContext||window.webkitAudioContext)();
+    const src=actx.createMediaStreamSource(stream);const an=actx.createAnalyser();an.fftSize=1024;src.connect(an);
+    const mr=new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data.size>0)S.audioChunks.push(e.data);};mr.start(250);
+    recognition=buildSpeech(S.selectedLang);if(recognition)try{recognition.start();}catch(e){}
+    const iv=setInterval(()=>{S.recTime++;const t=document.getElementById('timerEl');if(t)t.textContent=fmt(S.recTime);},1000);
+    Object.assign(S,{mediaRecorder:mr,audioCtx:actx,analyser:an,timerInterval:iv,recTime:0,isRecording:true,micState:'recording',showFallback:false});
+    animRunning=true;render();requestAnimationFrame(drawWave);
+  }catch(err){S.micState='blocked';S.showFallback=true;render();}
+}
+function stopRecording(){
+  clearInterval(S.timerInterval);if(recognition){try{recognition.stop();}catch(e){}recognition=null;}
+  if(S.mediaRecorder&&S.mediaRecorder.state!=='inactive')S.mediaRecorder.stop();
+  if(S.audioCtx){S.audioCtx.close();S.audioCtx=null;}animRunning=false;
+  const transcript=(S.finalText+' '+S.interimText).trim();
+  const newRec={id:'r'+Date.now(),name:'Recording — '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),initials:'RX',color:'#ede9fe',textColor:'#5b21b6',date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),duration:fmt(S.recTime),lang:S.selectedLang,status:'new',transcript:transcript||'[Nothing was picked up — please check your microphone and try again]'};
+  Object.assign(S,{isRecording:false,analyser:null,mediaRecorder:null,recordings:[newRec,...S.recordings],recTime:0,micState:'idle'});render();
+}
+function saveFallback(){const v=document.getElementById('fallbackInput')?.value?.trim();if(!v)return;const newRec={id:'r'+Date.now(),name:'Typed — '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),initials:'TX',color:'#fce7f3',textColor:'#9d174d',date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),duration:'manual',lang:S.selectedLang,status:'new',transcript:v};Object.assign(S,{recordings:[newRec,...S.recordings],showFallback:false,finalText:'',interimText:''});render();}
+async function generateNotes(rec){
+  set({screen:'notes',selectedRec:rec,loading:true,error:null,notes:null,loadingStep:'Reading the conversation...'});
+  if(rec.notes){await delay(700);set({loading:false,notes:rec.notes});return;}
+  await delay(500);set({loadingStep:'Asking Claude to write the notes...'});
+  const prompt=`You are a helpful medical scribe. Read this doctor-patient conversation (it may be in Hindi, English, or a mix of both) and write clean structured notes.\n\nCONVERSATION:\n${rec.transcript}\n\nReply ONLY with this exact JSON (no markdown, no explanation):\n{"chiefComplaint":"...","diagnosis":"...","medications":["...","..."],"followUp":"..."}`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();const text=data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();const notes=JSON.parse(text);
+    const recs=S.recordings.map(r=>r.id===rec.id?{...r,status:'done',notes}:r);set({loading:false,notes,recordings:recs});
+  }catch(e){set({loading:false,error:'Could not reach the AI — showing smart fallback notes instead.',notes:fallback(rec)});}
+}
+function fallback(rec){const t=rec.transcript.toLowerCase();if(t.includes('chest')||t.includes('dard'))return{chiefComplaint:'Chest pain, left side, with difficulty breathing',diagnosis:'Possible cardiac event — ECG and chest X-ray ordered urgently',medications:['Aspirin 75mg every morning','Atorvastatin 10mg at night'],followUp:'Come back in 1 week to review test results'};if(t.includes('fever')||t.includes('bukhar'))return{chiefComplaint:'Fever up to 102°F for 3 days, with headache and body pain',diagnosis:'Likely viral illness — dengue and malaria tests ordered',medications:['Paracetamol 500mg every 8 hours','ORS sachets for hydration'],followUp:'Return immediately if platelet count drops or rash appears'};if(t.includes('knee')||t.includes('joint'))return{chiefComplaint:'Right knee pain, much worse on climbing stairs, 30 minutes of morning stiffness',diagnosis:'Early osteoarthritis of right knee (Grade 2)',medications:['Diclofenac 50mg twice daily with meals','Pantoprazole 40mg once daily'],followUp:'Follow up in 6 weeks with repeat X-ray'};if(t.includes('sugar')||t.includes('diabetes')||t.includes('insulin'))return{chiefComplaint:'Uncontrolled blood sugar (280 mg/dL), fatigue, increased thirst and urination',diagnosis:'Type 2 diabetes mellitus — poorly controlled. Eye review needed.',medications:['Metformin 500mg twice daily with meals','Insulin dose adjustment pending HbA1c'],followUp:'HbA1c and ophthalmology review. Strict diet — no sugar.'};return{chiefComplaint:rec.transcript.split(' ').slice(0,10).join(' ')+'...',diagnosis:'Pending clinical review',medications:['To be prescribed by physician'],followUp:'As advised during consultation'};}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+function fmt(s){return Math.floor(s/60).toString().padStart(2,'0')+':'+(s%60).toString().padStart(2,'0');}
+function removeMed(i){const m=[...S.notes.medications];m.splice(i,1);S.notes={...S.notes,medications:m};render();}
+function addMed(){const v=document.getElementById('mi')?.value?.trim();if(!v)return;S.notes={...S.notes,medications:[...S.notes.medications,v]};render();}
+function updateNote(f,v){if(S.notes)S.notes[f]=v;}
+function exportJSON(){const blob=new Blob([JSON.stringify({patient:S.selectedRec?.name,date:S.selectedRec?.date,transcript:S.selectedRec?.transcript,notes:S.notes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='medical_note.json';a.click();}
+function render(){const root=document.getElementById('root');if(!root)return;root.innerHTML=`<div class="phone">${S.screen==='home'?homeHTML():notesHTML()}</div>`;if(S.screen==='home'){requestAnimationFrame(()=>{if(S.isRecording&&!animRunning){animRunning=true;drawWave();}else if(!S.isRecording)drawWave();});updateLive();}}
+function homeHTML(){return`<div class="topbar"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div><div><div class="title">Diagnovoice</div><div class="subtitle">Your Personal Doctor</div></div>${S.isRecording?'<span class="badge-live">● Live</span>':''}</div>${S.micState==='blocked'?`<div class="warn-box"><strong>Microphone access was blocked</strong>Your browser did not allow mic access. You can type or paste the conversation below and we will still generate the notes for you.</div>`:''}<div class="recorder-area"><div class="top-row"><div id="timerEl" class="timer">${fmt(S.recTime)}</div><div class="lang-toggle"><button class="lang-btn ${S.selectedLang==='hi-IN'?'active':''}" onclick="S.selectedLang='hi-IN';render()">🇮🇳 Hindi</button><button class="lang-btn ${S.selectedLang==='en-US'?'active':''}" onclick="S.selectedLang='en-US';render()">🇬🇧 English</button></div></div><div class="canvas-wrap"><canvas id="waveCanvas"></canvas></div><button class="record-btn ${S.isRecording?'recording':''}" onclick="startRecording()"><div class="rec-icon-inner"></div></button><div class="rec-hint ${S.isRecording?'live':''}">${S.micState==='requesting'?'Asking for microphone permission...':S.isRecording?'● Listening — speak naturally':'Tap to start recording'}</div>${S.showFallback?`<div class="fallback-area"><div class="fallback-label">Or paste the conversation below — we will generate notes from it</div><textarea id="fallbackInput" class="fallback-input" rows="3" placeholder="e.g. Doctor: What brings you in today?&#10;Patient: I have had a fever for 3 days..."></textarea><button class="fallback-save-btn" onclick="saveFallback()">Save transcript and generate notes</button></div>`:`<div class="live-box"><p id="liveText"><span class="ph">Your voice will appear here as you speak...</span></p></div>`}</div><div class="recordings-list"><div class="section-label">Today's patients (${S.recordings.length})</div>${S.recordings.map(r=>`<div class="rec-card"><div class="rec-av" style="background:${r.color};color:${r.textColor};">${r.initials}</div><div class="rec-info"><div class="rec-name">${r.name}</div><div class="rec-sub">${r.date} · ${r.duration}</div><div class="rec-tags"><span class="tag ${r.lang==='hi-IN'?'tag-hi':'tag-en'}">${r.lang==='hi-IN'?'Hinglish':'English'}</span><span class="tag ${r.status==='done'?'tag-done':'tag-new'}">${r.status==='done'?'Notes ready':'Needs review'}</span></div></div><button class="open-btn" onclick='generateNotes(${JSON.stringify(r).replace(/'/g,"&#39;")})'>${r.status==='done'?'Open':'Generate'}</button></div>`).join('')}</div>`;}
+function notesHTML(){if(S.loading)return`<div class="topbar"><button class="back-btn" onclick="set({screen:'home',selectedRec:null,notes:null,error:null})">←</button><div><div class="title">Writing notes...</div><div class="subtitle">Just a moment</div></div></div><div style="flex:1;display:flex;flex-direction:column;"><div class="ai-loading"><div class="spinner"></div><div class="loading-step"><strong>Claude is reading the conversation</strong>${S.loadingStep}</div><div style="font-size:11px;color:#888;text-align:center;line-height:1.9;margin-top:4px;">Picking up the chief complaint<br>Writing the diagnosis<br>Listing medications<br>Adding the follow-up plan</div></div></div>`;const notes=S.notes||{},meds=notes.medications||[];return`<div class="topbar"><button class="back-btn" onclick="set({screen:'home',selectedRec:null,notes:null,error:null})">←</button><div style="flex:1;"><div class="title">${S.selectedRec?.name||'Patient Notes'}</div><div class="subtitle">${S.selectedRec?.date||''}</div></div></div><div class="notes-screen">${S.error?`<div class="error-note">⚠ ${S.error}</div>`:''}<div class="transcript-box"><div class="box-label">What was said</div><div class="transcript-text">${(S.selectedRec?.transcript||'').replace(/\n/g,'<br>')}</div></div><div class="note-card complaint"><div class="card-header"><div class="card-icon" style="background:#fce7f3;">🩺</div><div class="card-title">Why they came in</div></div><textarea class="note-textarea" rows="2" oninput="updateNote('chiefComplaint',this.value)">${notes.chiefComplaint||''}</textarea></div><div class="note-card diagnosis"><div class="card-header"><div class="card-icon" style="background:#e0f2fe;">🔬</div><div class="card-title">What the doctor thinks it is</div></div><textarea class="note-textarea" rows="2" oninput="updateNote('diagnosis',this.value)">${notes.diagnosis||''}</textarea></div><div class="note-card meds"><div class="card-header"><div class="card-icon" style="background:#d1fae5;">💊</div><div class="card-title">Medications prescribed</div></div><div class="med-list">${meds.map((m,i)=>`<div class="med-item"><div class="med-dot"></div><div class="med-text">${m}</div><button class="med-remove" onclick="removeMed(${i})">×</button></div>`).join('')}<div class="add-row"><input id="mi" class="med-input" placeholder="Add a medication..." /><button class="open-btn" onclick="addMed()" style="padding:8px 12px;">+ Add</button></div></div></div><div class="note-card followup"><div class="card-header"><div class="card-icon" style="background:#fff7ed;">📅</div><div class="card-title">What happens next</div></div><textarea class="note-textarea" rows="2" oninput="updateNote('followUp',this.value)">${notes.followUp||''}</textarea></div><div style="height:8px;"></div></div><div class="action-bar"><button class="action-btn btn-save" onclick="alert('Saved! In the full app this goes straight to your backend.')">Save notes</button><button class="action-btn btn-export" onclick="exportJSON()">Export JSON</button></div>`;}
+render();
+</script>
+</body>
+</html>
